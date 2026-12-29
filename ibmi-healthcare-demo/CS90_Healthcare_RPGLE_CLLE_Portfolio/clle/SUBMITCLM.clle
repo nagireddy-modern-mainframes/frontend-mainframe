@@ -1,0 +1,8 @@
+PGM
+/* Submit the synthetic claim batch entry point. */
+             SBMJOB     CMD(CALL PGM(CS90DEMO/CLAIMBATCH)) JOB(CS90CLM)
+             MONMSG     MSGID(CPF0000) EXEC(GOTO CMDLBL(ERROR))
+             SNDPGMMSG  MSG('CS90 demo claim batch job submitted.')
+             RETURN
+ ERROR:      SNDPGMMSG  MSG('Batch submission failed; review job log.') MSGTYPE(*ESCAPE)
+ENDPGM

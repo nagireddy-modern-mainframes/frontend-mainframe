@@ -1,0 +1,9 @@
+PGM
+             CRTLIB     LIB(CS90DEMO) TEXT('Synthetic healthcare demo')
+             MONMSG     MSGID(CPF2111)
+             CRTSRCPF   FILE(CS90DEMO/QRPGLESRC) RCDLEN(112)
+             MONMSG     MSGID(CPF5813)
+             CRTSRCPF   FILE(CS90DEMO/QCLLESRC) RCDLEN(112)
+             MONMSG     MSGID(CPF5813)
+             SNDPGMMSG  MSG('CS90DEMO library and source files ready.')
+ENDPGM
