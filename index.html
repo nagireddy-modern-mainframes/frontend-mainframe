@@ -1,12 +1,88 @@
 <!doctype html>
-<html>
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mainframe Modern Migration Workbench</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mainframe reverse engineering and modernization demo</title>
+<style>
+:root{color-scheme:light;--bg:#eef2f4;--card:#fff;--ink:#14232e;--mute:#556773;--line:#c5d1d8;--acc:#0b5fa5;--code:#10222f;--codeink:#d7e6ef}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1a22;--card:#172631;--ink:#e6eef3;--mute:#9fb2be;--line:#2d414f;--acc:#6db6f0;--code:#08131b;--codeink:#d7e6ef}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:24px 16px}
+h1{font-size:1.8rem;line-height:1.2;margin:0 0 6px}
+p{margin:6px 0}.mute{color:var(--mute)}
+nav{display:flex;flex-wrap:wrap;margin:22px 0 0;border-bottom:3px solid var(--acc)}
+button{font:inherit;background:none;color:var(--ink);border:1px solid var(--line);border-bottom:0;padding:10px 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--acc);color:var(--bg);font-weight:600}
+section{background:var(--card);padding:18px;border:1px solid var(--line);border-top:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:14px}
+pre{background:var(--code);color:var(--codeink);padding:14px;overflow:auto;margin:4px 0;font-size:13px;min-height:190px}
+table{width:100%;border-collapse:collapse;margin-top:24px}
+td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+</style>
+</head>
+<body>
+<main>
+<h1>From legacy mainframe code to modern services</h1>
+<p class="mute">Demo with made-up sample code (vehicle order pricing). It contains no client code or data, and the outputs are illustrative.</p>
+<nav id="nav"></nav>
+<section aria-live="polite">
+<p id="what"></p>
+<p class="mute" id="tool"></p>
+<div class="two">
+<div><strong>Input</strong><pre id="in"></pre></div>
+<div><strong>Output</strong><pre id="out"></pre></div>
+</div>
+</section>
+<table>
+<tr><th>What the client gets</th><th>How it is checked</th></tr>
+<tr><td>Program and copybook inventory</td><td>Compared with the source library listing</td></tr>
+<tr><td>Business rules in plain English</td><td>Reviewed by a subject matter expert</td></tr>
+<tr><td>Converted service code</td><td>Same inputs run on old and new, results compared</td></tr>
+</table>
+</main>
+<script>
+const cob = `IF ORD-QTY > 10
+   COMPUTE ORD-NET ROUNDED =
+           ORD-QTY * UNIT-PRICE * 0.95
+ELSE
+   COMPUTE ORD-NET =
+           ORD-QTY * UNIT-PRICE
+END-IF.`;
+const java = `BigDecimal net(int qty, BigDecimal price) {
+  BigDecimal gross =
+      price.multiply(BigDecimal.valueOf(qty));
+  if (qty > 10) {
+    return gross.multiply(new BigDecimal("0.95"))
+        .setScale(2, RoundingMode.HALF_UP);
+  }
+  return gross.setScale(2, RoundingMode.DOWN);
+}`;
+// Edit this list to match the tools and steps you really used.
+const steps = [
+ ["Inventory","List programs, copybooks and calls.","Script plus AI review","//ORDJOB  JOB\n//STEP1   EXEC PGM=ORDPRC\n\nCALL 'ORDTAX' USING ORD-REC.\nCOPY ORDCPY.","Job ORDJOB\n  runs ORDPRC\n    calls ORDTAX\n    includes ORDCPY"],
+ ["Explain","Describe what the code does in plain English.","Claude",cob,"Orders of more than 10 units get a\n5% discount and are rounded.\nOther orders are charged in full."],
+ ["Rules","Turn logic into rules a business user can confirm.","Claude, then expert review",cob,"BR-01  Quantity above 10 gives 5% off\nBR-02  Exactly 10 gives no discount\nBR-03  Discounted amount is rounded\n\n(Assumes ORD-NET has 2 decimals)"],
+ ["Convert","Rewrite the rule as a modern service.","Claude, then developer review",cob,java],
+ ["Test","Prove old and new give the same answer.","Parallel run","qty=10 price=100.00\nqty=11 price=100.00","Expected (from the COBOL rule)\n10 units: 1000.00\n11 units: 1045.00"]
+];
+const $ = id => document.getElementById(id);
+function show(i){
+  const s = steps[i];
+  $("what").textContent = s[1];
+  $("tool").textContent = "Tool: " + s[2];
+  $("in").textContent = s[3];
+  $("out").textContent = s[4];
+  [...$("nav").children].forEach((b,n)=>b.setAttribute("aria-pressed", n===i));
+}
+steps.forEach((s,i)=>{
+  const b = document.createElement("button");
+  b.textContent = s[0];
+  b.onclick = () => show(i);
+  $("nav").appendChild(b);
+});
+show(0);
+</script>
+</body>
 </html>
